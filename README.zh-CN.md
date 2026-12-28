@@ -2,52 +2,69 @@
 
 # RepoTry
 
-经常下载 GitHub 项目做选型？再贴一次仓库链接，就能找回上次测试的版本、失败原因和下一步，即使本地目录已经移走。
+反复编译、测试和打包让 Windows 磁盘告急时，按 Git 仓库找出占空间的中间产物，逐项核对后移入回收站，保留待发布的安装包。
 
-**当前是交互原型。** 离线演示采用虚构仓库，Windows 桌面版尚在设计中。
-
-![同一条仓库链接找回两次试用。最近一次有两张表格失败，下一步优先复测 04 和 07。](assets/trials-zh.png)
+[![RepoTry 实际界面展示 8 个示例仓库的开发产物、目录大小和保留原因](assets/workspace.png)](https://github.com/wind127/RepoTry/releases/tag/v0.1.0)
 
 ## 快速开始
 
 ```text
-请按 https://github.com/wind127/RepoTry 的快速开始在本机运行离线演示，模拟移走 papergrid 目录后用同一链接找回记录，返回试用次数和优先复测的两个样例编号。
+请按 https://github.com/wind127/RepoTry 的快速开始在 Windows 上下载并校验 EXE，只读扫描当前 Git 仓库，返回候选目录大小和保护原因，不执行任何回收操作。
 ```
 
-右键将[单个 HTML 文件](https://raw.githubusercontent.com/wind127/RepoTry/main/demo/index.html)另存为本地文件，用启用了 JavaScript 的现代浏览器打开，点击 **简体中文**。无需服务器、账号、API Key 或安装程序。
+**[下载 Windows x64 单文件程序 RepoTry.exe](https://github.com/wind127/RepoTry/releases/download/v0.1.0/RepoTry.exe)** · [SHA-256 校验值](https://github.com/wind127/RepoTry/releases/download/v0.1.0/SHA256SUMS.txt) · [版本说明](https://github.com/wind127/RepoTry/releases/tag/v0.1.0)
 
-也可以在空目录下使用 Git 和 PowerShell 运行以下命令。
+需要 .NET Framework 4.8 或更高版本，建议全机安装 Git for Windows 2.43+。找不到支持的 Git 时，只能查看，不能勾选。界面为简体中文。EXE 未做数字签名，免安装，无需管理员权限、账号或 AI 服务。
+
+在想检查的 Git 仓库中运行下方 PowerShell 命令。程序与 JSON 报告会放在新建的临时目录内，请确保临时目录在仓库外。
 
 ```powershell
-git clone --depth 1 https://github.com/wind127/RepoTry.git
-Set-Location RepoTry
-Invoke-Item ./demo/index.html
+$base = 'https://github.com/wind127/RepoTry/releases/download/v0.1.0'
+$work = Join-Path $env:TEMP ("RepoTry-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $work | Out-Null
+$exe = Join-Path $work 'RepoTry.exe'
+$report = Join-Path $work 'report.json'
+Invoke-WebRequest "$base/RepoTry.exe" -UseBasicParsing -OutFile $exe
+$expected = ((Invoke-RestMethod "$base/SHA256SUMS.txt") -split '\s+')[0]
+if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne $expected) { throw 'SHA256 mismatch' }
+$argsList = @('--scan', ('"' + (Get-Location).Path + '"'), '--report', ('"' + $report + '"'))
+$job = Start-Process -FilePath $exe -ArgumentList $argsList -WindowStyle Hidden -PassThru -Wait
+if ($job.ExitCode -notin 0,3) { throw "Scan failed ($($job.ExitCode))" }
+Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Json | Format-List
+$exe
 ```
 
-1. 打开 **papergrid**，展开 **上次试用**。比较两次结果，第一次 10 张表格通过 6 张，第二次通过 8 张。
-2. 选择 **占用与风险 → 模拟目录已移走**。样例索引从 4.0 GiB 降至 1.5 GiB，实际释放的磁盘空间仍然未知。
-3. 保持链接不变，点击 **查找记录**。应看到 **2 次试用**、**仅有记录**，优先复测 **04 和 07**。点击 **生成交接记录** 预览 Markdown。
-4. 切换到 **pixelpress**，未提交的补丁会阻止模拟移走。点击 **重置演示** 或刷新页面恢复初始数据。
+报告列出仓库数 `repositories`、明细 `items`、逻辑大小 `logicalBytes`、可勾选大小 `selectableBytes` 和警告数量。没有匹配项也是正常结果。最后一行输出程序路径。只读命令行只接受新建的 JSON 文件。退出码 0 表示完成，3 表示需检查警告，2 表示参数错误，1 表示执行失败。
 
-只能搜索三个内置样例。页面不联网、不扫描目录、不修改文件。样例命令仅作展示，浏览器限制剪贴板访问时可手动复制。
+## 如何核对和回收
 
-## 想验证什么
+1. 双击程序，使用 **选择目录** 扫描本地固定磁盘上可信的 Git 仓库或项目父目录。也可粘贴路径后按 Enter。
+2. 按项目、类型、路径或最近写入时间筛选，双击行查看详情。默认不勾选。**全选筛选结果** 只勾选当前视图中的可选项，之前勾选的项目跨筛选保留。
+3. 先停止构建和测试。点击 **复核选择**，核对所有路径，包括当前隐藏的选择。确认后再点 **确认移入回收站**。程序会逐项复查，跳过发生变化的目录。
+4. 查看处理结果并复扫。需要恢复时进入 Windows 回收站还原。移入回收站通常不会立即释放磁盘空间。RepoTry 不会清空回收站。
 
-[try](https://github.com/tobi/try) 能快速开始一个实验，[dev-cli](https://github.com/daviddwlee84/dev-cli) 已能搜索试用历史并管理目录，[Handoff-CLI](https://github.com/kdev1966/Handoff-CLI) 能跨提交交接上下文。源码移走之后，判断一项测试是否值得再跑，还需要花多少工夫？
+## 检查哪些目录
 
-RepoTry 计划按用途、版本和环境分开保存历次结果。同一个工具可能适合提取正文，却保不住表格版式。下次再看到链接时，即使换了一个 Agent，也能先从上次失败的两个样例开始。
-
-计划中的 v0.1 Windows 桌面版将索引选定目录，用独立 SQLite 数据库保存记录，比较测试条件，预览风险，并在外部操作后复扫空间。首版不克隆、不删除、不执行仓库命令、不调用 AI 服务。试用记录无法恢复未提交的工作。
-
-## 项目文档
-
-| 文档 | 内容 |
+| 工作环节 | 识别示例 |
 | --- | --- |
-| [产品功能](docs/product.zh-CN.md) | 核心流程、版本比较、首版与后续边界 |
-| [竞品与差异化](docs/landscape.zh-CN.md) | 六个项目、源码依据和对照任务 |
-| [技术方案](docs/architecture.zh-CN.md) | Rust、Tauri、SQLite、目录身份和 Git 信任边界 |
-| [开发计划](docs/plan.zh-CN.md) | 六周排期、缓冲时间、十二个验收场景和试点标准 |
+| 安装依赖 | `node_modules` 需要清单和可识别的锁文件。Python 虚拟环境仅展示 |
+| 构建与打包 | .NET 的 `obj`、Cargo 或 Maven 的 `target`、Gradle 的 `build` 和带 PyInstaller 规格文件的 Python 项目 |
+| 反复测试 | `coverage`、`TestResults`、`.pytest_cache`、`__pycache__`、`.next/cache` |
+| 保留发布包 | 识别到的 `dist`、`publish`、`releases`、`artifacts` 和 .NET 的 `bin` 目录受保护 |
 
-可选用 Node.js 22 执行 `node --test tests/demo.test.cjs` 检查演示逻辑。这组测试仅覆盖原型。
+可勾选目录必须被 Git 忽略，索引和 HEAD 中不能有对应文件。发现 `.repotrykeep`、链接、不可读项或敏感文件名时可阻断整个候选。要保留整个项目，可在仓库根放一个 `.repotrykeep` 文件。同一窗口多次扫描同一路径可比较识别总量的变化。
+
+**使用边界。** Git 忽略规则无法证明文件可以丢弃。请确认项目可信并做好备份。逻辑大小与实际磁盘占用不同。非标准目录可能漏识别或被保守拦截，操作期间并发改写仍有风险。程序不删除仓库，不清理全局缓存，不做云同步或无人值守删除。
+
+## 构建与验证
+
+在安装了 .NET Framework 4.8 和 Git for Windows 的 Windows x64 上使用 PowerShell。测试程序自建样例，默认不执行回收。
+
+```powershell
+./tools/build.ps1 -WithTests
+./artifacts/RepoTry.Tests.exe
+```
+
+构建产物为 `artifacts/RepoTry.exe`。详见[产品规则](docs/product.zh-CN.md)、[七款同类工具对照](docs/landscape.zh-CN.md)、[技术实现](docs/architecture.zh-CN.md)和[验收结果](docs/plan.zh-CN.md)。
 
 [MIT 许可证](LICENSE)

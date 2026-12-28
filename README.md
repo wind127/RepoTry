@@ -2,54 +2,69 @@
 
 # RepoTry
 
-If you try lots of GitHub projects, paste a repository URL to recall what failed, which revision you tested and where to resume, even after the local folder is gone.
+Find which Git projects filled your Windows drive after repeated builds and tests, then review generated folders for recycling while keeping release packages in view.
 
-**Interactive prototype.** The offline demo uses fictional repositories. The Windows app is in design.
-
-![RepoTry finds two trials for the same URL. The latest result identifies two failed cases to retry.](assets/trials-en.png)
+[![RepoTry desktop scan showing 8 sample repositories, output sizes and protection reasons](assets/workspace.png)](https://github.com/wind127/RepoTry/releases/tag/v0.1.0)
 
 ## Quick start
 
 ```text
-Follow the Quick start at https://github.com/wind127/RepoTry, run the offline demo locally, simulate the papergrid folder disappearing, look up the same URL and report the trial count and two cases to retry.
+Follow the Quick start at https://github.com/wind127/RepoTry on Windows, verify the EXE checksum, run only a read-only scan of the current Git repository, and report candidate sizes and protection reasons without recycling anything.
 ```
 
-Download the [single HTML file](https://raw.githubusercontent.com/wind127/RepoTry/main/demo/index.html) with **Save link as** and open it in a current browser with JavaScript enabled. No server, account, API key or installation is required.
+**[Download RepoTry.exe for Windows x64](https://github.com/wind127/RepoTry/releases/download/v0.1.0/RepoTry.exe)** · [SHA-256](https://github.com/wind127/RepoTry/releases/download/v0.1.0/SHA256SUMS.txt) · [Release notes](https://github.com/wind127/RepoTry/releases/tag/v0.1.0)
 
-With Git and PowerShell, you can also use a fresh directory and run:
+Use .NET Framework 4.8 or later and a machine-wide Git for Windows 2.43+ installation. Without a supported Git installation, folders stay protected. The desktop UI is in Simplified Chinese. The portable executable is unsigned. No account, administrator privileges or AI service required.
+
+From the Git repository you want to inspect, run this in PowerShell. It creates a fresh temporary folder for the program and JSON report. Choose a temporary directory outside the repository.
 
 ```powershell
-git clone --depth 1 https://github.com/wind127/RepoTry.git
-Set-Location RepoTry
-Invoke-Item ./demo/index.html
+$base = 'https://github.com/wind127/RepoTry/releases/download/v0.1.0'
+$work = Join-Path $env:TEMP ("RepoTry-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $work | Out-Null
+$exe = Join-Path $work 'RepoTry.exe'
+$report = Join-Path $work 'report.json'
+Invoke-WebRequest "$base/RepoTry.exe" -UseBasicParsing -OutFile $exe
+$expected = ((Invoke-RestMethod "$base/SHA256SUMS.txt") -split '\s+')[0]
+if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne $expected) { throw 'SHA256 mismatch' }
+$argsList = @('--scan', ('"' + (Get-Location).Path + '"'), '--report', ('"' + $report + '"'))
+$job = Start-Process -FilePath $exe -ArgumentList $argsList -WindowStyle Hidden -PassThru -Wait
+if ($job.ExitCode -notin 0,3) { throw "Scan failed ($($job.ExitCode))" }
+Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Json | Format-List
+$exe
 ```
 
-1. Open **papergrid** and expand **Previous trial**. Compare 6 of 10 tables with 8 of 10 on the second attempt.
-2. Select **Storage review → Simulate folder gone**. The sample index drops from 4.0 to 1.5 GiB. This says nothing about actual disk space reclaimed.
-3. Leave the URL unchanged and select **Find trials**. Expect **2 trials**, **Record only**, and cases **04 and 07**. Select **Prepare handoff** to review the Markdown.
-4. Try **pixelpress**. An uncommitted patch blocks the simulation. **Reset demo** or reload to start over.
+The report lists `repositories`, `items`, `logicalBytes`, `selectableBytes` and a warning count. Zero matches is valid. The last line prints the EXE path. The read-only CLI requires a new JSON file. Exit 0 indicates completion, 3 means check warnings, 2 indicates invalid arguments and 1 indicates an error.
 
-Only three built-in examples are searchable. The page makes no network requests, scans no folders and changes no files. The sample command is illustrative. Clipboard access may require manual copy.
+## Review before recycling
 
-## What we want to test
+1. Double-click the EXE. Use **选择目录** to scan a trusted repository or its parent folder on a local fixed drive. You can also paste a path and press Enter.
+2. Filter by project, output type, path or last write time. Double-click a row for details. All boxes start unchecked. **全选筛选结果** selects only eligible rows in the current view. Earlier selections remain active across filters.
+3. Stop running builds and tests. **复核选择** lists every selected path, including hidden selections. Check the list before choosing **确认移入回收站**. The app rechecks each folder and skips changed items.
+4. Review the results and rescan. Restore from the Windows Recycle Bin if necessary. Moving files there usually does not free disk space immediately. RepoTry never empties it.
 
-[try](https://github.com/tobi/try) helps you start an experiment. [dev-cli](https://github.com/daviddwlee84/dev-cli) can already search trial history and manage folders. [Handoff-CLI](https://github.com/kdev1966/Handoff-CLI) tracks context across Git revisions. How much effort does it take to decide whether to repeat a particular test when the checkout is gone?
+## What gets checked
 
-RepoTry will keep separate results for each purpose, revision and environment. One project might work for extracting plain text and fail at table layout. A previous failure should point you to a small retest, even if another agent takes over.
-
-The planned v0.1 Windows desktop app will index selected folders, store trials separately in SQLite, compare test conditions, preview risks and recheck space after external changes. It will not clone, delete, run repository commands or contact an AI service. A saved result cannot restore uncommitted work.
-
-## Project documents
-
-The detailed design is in Simplified Chinese.
-
-| Document | What it covers |
+| Workflow | Examples |
 | --- | --- |
-| [Product](docs/product.zh-CN.md) | Main workflow, version comparison and scope |
-| [Alternatives](docs/landscape.zh-CN.md) | Six projects, source checks and comparison tasks |
-| [Architecture](docs/architecture.zh-CN.md) | Rust, Tauri, SQLite, folder identity and Git trust boundaries |
-| [Development plan](docs/plan.zh-CN.md) | Six working weeks, contingency, twelve acceptance scenarios and pilot criteria |
+| Install dependencies | `node_modules` requires a package manifest and recognized lockfile. Python virtual environments stay protected |
+| Build and package | .NET `obj`, Cargo or Maven `target`, Gradle `build` and Python projects with PyInstaller specs |
+| Test and iterate | `coverage`, `TestResults`, `.pytest_cache`, `__pycache__`, `.next/cache` |
+| Preserve deliverables | Recognized `dist`, `publish`, `releases`, `artifacts` and .NET `bin` directories stay protected |
 
-To check the sample logic with Node.js 22, run `node --test tests/demo.test.cjs`. These tests cover the prototype only.
+Git must ignore the directory and no matching files may be present in the index or HEAD. A `.repotrykeep` marker, links, unreadable entries or sensitive filenames can block a whole candidate. Place the marker at a repository root to protect that project. Repeated scans in the same session compare totals.
+
+**Limits.** Git ignore rules cannot establish that data is disposable. Review backups and trust the workspace before scanning. Logical sizes differ from allocated space. Unknown layouts can be missed or protected, and concurrent changes remain a risk. No repository removal, global cache cleanup, cloud sync or unattended deletion.
+
+## Build and verify
+
+Use PowerShell on Windows x64 with .NET Framework 4.8 and Git for Windows. The test harness creates its own fixtures. The default checks never recycle any items.
+
+```powershell
+./tools/build.ps1 -WithTests
+./artifacts/RepoTry.Tests.exe
+```
+
+The build creates `artifacts/RepoTry.exe`. Detailed documentation in Chinese covers the [rules](docs/product.zh-CN.md), [seven alternatives](docs/landscape.zh-CN.md), [architecture](docs/architecture.zh-CN.md) and [test results](docs/plan.zh-CN.md).
 
 [MIT license](LICENSE)

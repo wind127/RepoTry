@@ -1,52 +1,45 @@
-# 再次打开一个仓库时，能找回上次的试用结论吗？
+# 多项目构建之后，哪些文件可以回收？
 
-一个月前试过三个同类项目。今天又看到了其中一个的链接，代码目录可能还在，也可能早已清走。此时最有用的答案是上次为什么试它、哪个版本卡在哪一步、这次是否值得重跑。RepoTry 需要先证明自己能让人更快做出这个决定。
+同一个输出目录里，可能同时放着可重建的编译中间文件、排查故障要用的测试报告，以及刚签名、准备交付的安装包。清理前，开发者需要知道这些文件属于哪个仓库、有什么用途、哪些必须保留。对 RepoTry 最有价值的检验，是看它能否在每轮构建后减少人工核对，又保住交付物。
 
-## 调研范围
+## 调研方法
 
-2026-12-28 查询 GitHub。先用 Star 和推送日期寻找活跃工具，再取消 Star 门槛查找直接解决同一问题的项目。可在 GitHub 仓库搜索中复查以下查询。
+2026-12-28 通过 GitHub 搜索公开仓库，用 GitHub API 核对 Star 数、提交和发布记录。下面是可复查的检索样例。先筛选高星项目，再降低门槛寻找直接覆盖 Windows 开发场景的工具。
 
 ```text
-"fresh directories" stars:>100 pushed:>2026-01-01
-"temporary experiments" stars:>100 pushed:>2026-01-01
+macos clean stars:>10000 pushed:>2026-01-01
 node_modules stars:>300 pushed:>2026-01-01
-"task and worktree" pushed:>2026-12-01
+build artifacts clean stars:>30 pushed:>2026-01-01
+developer cleaner windows stars:>5 pushed:>2026-01-01
+git repositories cleanup stars:>5 pushed:>2026-01-01
 ```
 
-Star 取自查询时的仓库页面。更新日期按 UTC 记录，链接指向核实过的近期功能、修复或构建改动。推送时间仅用于筛选。以下判断来自公开文档和源码，尚未进行安装实测或用户测试。
+表中 Star 为查询时的快照。日期按 UTC 记录，指向功能改动、修复或正式版本，跳过仅修改文档、贡献者列表等提交。Mole 以 Windows 分支为准。以下能力来自项目文档、提交及发布说明，未安装或运行竞品。操作入口用于复查，部分工具执行清理时会永久删除文件。
 
-| 项目 | Star | 实质更新与依据 | 适用场景、演示和上手入口 |
+## 七款工具的使用路径
+
+| 工具 | Star | 实质更新 | 目标用户、演示和上手入口 |
 | --- | ---: | --- | --- |
-| [try](https://github.com/tobi/try) | 4,086 | [2026-08-13 支持原生编译](https://github.com/tobi/try/commit/b031dc2e03916afafab842744278a702c46f9049) | 经常做小实验的开发者可看 README 的终端演示。安装 `gem install try-cli` 并初始化 Shell 后，用 `try <URL>` 创建带日期的目录，再按关键词和最近访问找回。 |
-| [try-rs](https://github.com/tassiovirginio/try-rs) | 293 | [2026-11-26 修复切换目录后的提示符刷新](https://github.com/tassiovirginio/try-rs/commit/ea458e32b9fdf0125e0f7d59eaffad5cc079c138) | Windows 用户可从 Releases 获取程序，加入 PATH 后运行 `try-rs <URL>`。按 README 的快捷键示例预览文件、查看磁盘面板或打开编辑器。 |
-| [npkill](https://github.com/voidcosmos/npkill) | 9,859 | [2026-11-16 修复切换选项后保留旧选择的问题](https://github.com/voidcosmos/npkill/commit/ca908483869c51ccf81dcde05a717c165b053785) | 磁盘吃紧时，可在项目父目录运行 `npx npkill`。README 示范了筛选、详情和多选。默认扫描 Node 相关目录，其他配置可覆盖更多构建产物和缓存。 |
-| [dev-cli](https://github.com/daviddwlee84/dev-cli) | 0 | [2026-12-18 增加多仓库目录和重复克隆检查](https://github.com/daviddwlee84/dev-cli/commit/c5f756357b4988462b4dd13a210a24e5ea410f23) | 适合跨仓库管理任务、试验和工作树。README 有任务列表示例及 Windows Scoop 安装步骤。用 `dev try --clone <URL>` 开始，再从终端界面的 TRY 页管理试用。 |
-| [Handoff-CLI](https://github.com/kdev1966/Handoff-CLI) | 8 | [2026-10-19 增加工具适配](https://github.com/kdev1966/Handoff-CLI/commit/c3c44abaf00c1e3f7e499a60ce7d017d09685825) | 面向跨 Agent 接力的开发者。按 README 配置后用 `handoff show` 查看最近的交接，用 `handoff where` 核对项目归属。它已经记录提交并提示分歧。 |
-| [GitSession](https://github.com/vasilytoosilly/GitSession) | 0 | [2026-11-25 v2.0](https://github.com/vasilytoosilly/GitSession/commit/734195df00ac0f80cd201baea2d7789a62d5290e) | Windows 用户下载发布目录后从菜单选择临时仓库或受保护仓库。README 有终端菜单预览。它也会在清理前检查本地改动。 |
+| [Mole](https://github.com/tw93/Mole) | 79,302 | [2026-12-27 运行 mise 时保留其缓存](https://github.com/tw93/Mole/commit/601dcf888cc7282ec27eb5c91bd1a94594a1973c) | 需要兼顾系统维护和项目清理的用户。按 [Windows CLI 示例](https://github.com/tw93/Mole/tree/windows#purge)用 Scoop 安装，运行 `mo purge --dry-run` 预览。可指定扫描目录并按项目选择，初始无勾选。正式执行 purge 会永久删除。 |
+| [npkill](https://github.com/voidcosmos/npkill) | 9,859 | [2026-11-16 切换选项时清空旧选择](https://github.com/voidcosmos/npkill/commit/ca908483869c51ccf81dcde05a717c165b053785) | 经常切换 Node 项目的开发者。在项目父目录运行 `npx npkill`，按 README 示例筛选路径、查看详情和多选。默认扫描 Node 相关目录，还能切换配置查找其他构建产物。 |
+| [Kondo](https://github.com/tbillington/kondo) | 2,643 | [2026-01-28 移除对 Python 虚拟环境的默认清理](https://github.com/tbillington/kondo/commit/1d351ca80b3d3adfad9bbe7db872c27359190210) | 维护多种技术栈的开发者。Windows 可用 `winget install kondo` 或安装 kondo-ui。README 展示如何指定多个项目目录，以及按最近修改时间筛出闲置项目。 |
+| [dev-cleaner](https://github.com/jemishavasoya/dev-cleaner) | 382 | [2026-09-07 合入旧版 Claude Code 清理功能](https://github.com/jemishavasoya/dev-cleaner/commit/f4cb7bd40a160e69239bfd6a8c32c95eb9afd2bc) | 需要一起处理 IDE 缓存和构建残留的用户。Windows 版提供 PowerShell 脚本，先用 `-Help` 查看参数。README 示范用 `-VsDir` 指定 .NET 项目目录，覆盖 `bin`、`obj` 和 `.vs`。 |
+| [Jharu](https://github.com/riponcm/Jharu) | 97 | [2026-10-30 v1.0.0](https://github.com/riponcm/Jharu/releases/tag/v1.0.0) | 希望在桌面界面检查开发缓存和构建目录的用户。Windows 有 MSI 安装包。对照 README 的 Build folders 页面查看目录、项目活跃时间、风险和重建命令，选中的构建目录移入回收站。 |
+| [dev-prune](https://github.com/Life-Experimentalist/dev-prune) | 13 | [2026-12-09 v1.25.0](https://github.com/Life-Experimentalist/dev-prune/releases/tag/v1.25.0) | 有大量闲置 Git 仓库、关心依赖能否重建的用户。可用 npm 安装，登记仓库后运行 `devp run --dry-run`。README 演示候选清单、跳过原因、锁文件校验和依赖恢复。 |
+| [Kruftle](https://github.com/dizitart/kruftle) | 11 | [2026-12-15 v0.2.20](https://github.com/dizitart/kruftle/releases/tag/v0.2.20) | 维护多语言嵌套项目的开发者。从 Microsoft Store 或 Releases 安装，按手册选择父目录、检查工具链、预览项目清单。执行时优先调用 `dotnet clean` 等原生工具。 |
 
-## 有哪些实际需求
+## 对 RepoTry 设计的影响
 
-[GitHub 社区的讨论](https://github.com/orgs/community/discussions/216620)中有人专门用 Markdown 记录收藏某个仓库的理由。[Codex 的目录迁移反馈](https://github.com/openai/codex/issues/11022)说明路径变化可能让人失去任务入口。[Orca 用户的经历](https://github.com/stablyai/orca/issues/19962)说明另一个 Agent 可能仍需要已移除目录里的本地文档。这三类反馈支持保留用途、独立索引和清理前核对。它们无法证明同一个人需要全部功能，更不能据此估算用户规模。
+**先看 Jharu 和 Kruftle。** Jharu 对 `dist`、`build` 等目录结合忽略规则与构建命令判断，还会跳过正在使用的目录。Kruftle 支持嵌套项目，缺少 SDK 时才允许另行勾选直接删除的后备方案，检查 Git 跟踪状态并在执行前复核。按项目选择、图形界面、预览和回收站都已有先例。
 
-## 最值得对测的是 dev-cli
+**把保留原因写进预览。** [Kondo 的维护者](https://github.com/tbillington/kondo/pull/182)提到，用户有时会专门配置虚拟环境，重建成本很高。同样，发布目录即使被 Git 忽略，也可能有唯一的签名包。[Git 的忽略规则](https://github.com/git/git/blob/master/Documentation/gitignore.adoc)只说明如何对待未跟踪文件。需要分别检查[忽略状态](https://github.com/git/git/blob/master/Documentation/git-check-ignore.adoc)和[索引中的已跟踪项](https://github.com/git/git/blob/master/Documentation/git-ls-files.adoc)，并单独保护发布产物。
 
-它已经能把目录、历史、空间和任务放在一起管理。仅按 Star 选对手会漏掉这条最接近的使用路径。
+RepoTry 的设计假设是，Windows 开发者能在一个 C# / WPF 窗口内，按仓库和用途区分构建、测试、打包及发布文件。默认只预览。用户选中可回收项后，再核对路径、用途和保留原因，明确确认才送入回收站。父目录包含受保护文件时，整目录不能被一并移走。回收站不可用时停止，不能自动改为永久删除。
 
-- **记录与查找**　[Try 命令](https://github.com/daviddwlee84/dev-cli/blob/599ab665ccf25971bd90b1b14e2958fe47af4aba/internal/cli/tries.go)可用 `mark` 更新一条摘要并加标签。[搜索字段](https://github.com/daviddwlee84/dev-cli/blob/599ab665ccf25971bd90b1b14e2958fe47af4aba/internal/experiment/service.go#L161-L170)包含来源 URL、远端标识、笔记和路径。仓库还可另存多条 Markdown 笔记。
-- **历史与占用**　`dev tries list --all --sizes` 可列出历史记录，并为可测的目录统计工作区及 Git 数据的逻辑大小。共享对象、硬链接和回收站都会影响可用空间，列表数字不能直接当作能腾出的容量。
-- **归档与恢复**　归档会把目录移到本机的隐藏存储区，之后可以恢复。若已移入系统回收站，需要先从系统取回目录，再由工具[核验并重新关联](https://github.com/daviddwlee84/dev-cli/blob/599ab665ccf25971bd90b1b14e2958fe47af4aba/internal/cli/tries_delete.go#L212-L240)。保留历史也不等于备份了未提交的修改。
-- **工作进度**　[任务视图与存储说明](https://github.com/daviddwlee84/dev-cli/blob/599ab665ccf25971bd90b1b14e2958fe47af4aba/README.md)覆盖任务状态、下一步和上下文。对测时应允许用户利用这些字段，不能只拿一个目录名做比较。
+## 如何验证这个假设
 
-因此，支持 Windows、按日期建目录、按 URL 搜笔记、标记下一步、统计占用和归档恢复，都不足以单独说明为什么要换工具。可以借鉴 try 的短入口、try-rs 的预览和 npkill 的占用明细，把演示时间留给第二次访问。
+1. **准备相同的工作区。** 用合成仓库放入已忽略的编译缓存、未忽略的手写文件、已跟踪的测试样本、待查的测试报告和签名包。让两个仓库都含有 `build` 目录，但只有一个需要清理。提前标出每项预期处理方式。
+2. **比较同一任务。** 交替使用 RepoTry、Jharu、Kruftle 和 Mole 的预览功能，允许各自使用推荐配置。要求用户只选指定仓库的可重建文件。隔一轮构建后再做一次，记录首次配置和重复核对耗时、漏选与误选数。
+3. **验证确认边界。** 在隔离样例中取消确认、在预览后加入发布包、模拟回收站不可用。检查文件是否原样保留。正常确认时，核对实际移入的条目和可恢复性，分开记录候选大小、移入量和磁盘可用空间变化。
 
-例如，开发者第一次为了评估导入功能克隆仓库，第二次为了验证修复又试了新版本。两次的发现都值得保留。若只显示最近一次编辑的笔记，旧版失败的原因容易丢失。若只列出两个同名目录，读者仍要逐个打开才能判断哪个版本值得继续。
-
-## 用同一组试用记录检验差异
-
-**待验证的假设**是，用户再次粘贴链接时，直接显示按版本区分的历次结论和下一步，能让人少翻历史、少做一次无用的克隆。以下是对测设计，尚无实测结果。
-
-1. **准备两次结果不同的试用。** 用合成仓库的两个提交。第一次记录“导入失败”，第二次记录“导入成功，待验导出”。另加一个同名但归属不同的仓库。两款工具使用相同信息，允许各自采用推荐的记录方式，分别计时。
-2. **隔天只给仓库链接。** 让参与者找出第二次的版本、结论和下一步，再决定继续还是重拉。分别测试原目录仍在和仅保留记录两种情况。交替安排工具顺序，使用等价样例，避免第二轮直接背出答案。
-3. **模拟空间告急。** 加入可再生成的依赖、未提交修改和未推送提交。要求指出哪些目录值得检查、哪些工作必须保留。只比较预览和判断，不执行删除。
-
-记录从粘贴链接到答对三项信息的时间、额外操作数、无用克隆次数和首次记录耗时。若找回时省下的时间被填写记录抵消，或 dev-cli 同样容易找回，就应放弃“更省事”的主张。误配同名仓库、混淆版本或把本地独有工作列为可直接清理，均判为失败。
+如果重复核对并未更快，或首次配置成本抵消了节省的时间，就不能主张更省事。任一受保护文件被移动、跨仓库误选后仍执行、取消后发生写入或静默永久删除，都算安全验收失败。这些是拟议的对照测试，尚无实测结果。
