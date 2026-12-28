@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>RepoTry · Trial notebook</title>
+<style>
+:root{--ink:#142d43;--muted:#52677a;--line:#d7e1e5;--sea:#006b60;--wash:#e0f3ed;--bg:#f1f5f7;--amber:#f7bb59}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+header{display:flex;align-items:center;gap:18px;padding:18px 0}
+main,header,footer{margin:auto;width:min(1160px,93%)}
+strong,h1,h2,b{font-weight:650}
+.brand{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:750;letter-spacing:-.7px}
+header span{font-size:14px;color:var(--muted);margin-right:auto}
+button,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:white;border-radius:7px;padding:9px 15px}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--sea);color:var(--sea);background:#effbf6}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #148be4;outline-offset:2px}
+button:disabled{cursor:default;color:var(--muted);border-color:var(--line);background:var(--bg)}
+header button{font-size:14px;background:transparent;padding:6px 12px}
+#reset{border-color:transparent}
+#lookup{display:flex;align-items:center;gap:12px;padding:18px 22px;background:var(--ink);color:white;border-radius:12px 12px 0 0}
+#lookup input{flex:1;min-width:0;color:var(--ink);padding:10px 14px;border:none;background:#fff}
+#lookup button{background:var(--amber);color:#302509;border:none;padding:10px 21px}
+#lookup button:hover{background:#ffce79}
+label{font-weight:600}
+#notice{background:#fff4d8;padding:12px 20px}
+.frame{display:grid;grid-template-columns:30% 1fr;border:1px solid var(--line);border-top:none;background:white;border-radius:0 0 12px 12px}
+aside{background:#f9fbfc;border-right:1px solid var(--line);border-bottom-left-radius:12px;padding:22px 0;min-width:0}
+aside h2{font-size:17px;margin:0 22px 14px}
+aside button{display:block;width:100%;border:none;border-left:4px solid transparent;border-radius:0;text-align:left;padding:17px 20px;background:none}
+aside button[aria-pressed=true]{background:var(--wash);border-left-color:var(--sea);color:var(--sea)}
+aside button strong{display:block;font-size:17px;overflow-wrap:anywhere}
+.small,small{font-size:14px;color:var(--muted);font-weight:400}
+aside small{display:block;margin-top:4px}
+aside section{margin:26px 22px 0;border-top:1px solid var(--line);padding-top:17px}
+.total{font-size:24px;line-height:1.35;margin:3px 0}
+.bar{display:flex;height:9px;gap:3px;overflow:hidden;border-radius:3px;margin:9px 0}
+.bar i{background:var(--sea)}
+.bar i:nth-child(2){background:#7797bf}
+article{padding:24px 32px 28px;min-width:0;overflow-wrap:anywhere}
+h1{font-size:clamp(24px,2.5vw,34px);line-height:1.25;letter-spacing:-.6px;margin:4px 0 8px}
+h2{font-size:22px;line-height:1.35;margin:0 0 12px}
+p{margin:6px 0 12px}
+.match{font-size:14px;font-weight:600;color:var(--sea)}
+nav{display:flex;border-bottom:1px solid var(--line);margin:13px 0 18px;gap:24px}
+nav button{border:0;border-radius:0;border-bottom:3px solid transparent;padding:10px 0;color:var(--muted)}
+nav button[aria-pressed=true]{border-color:var(--sea);color:var(--sea)}
+.callout{background:#fff5de;border-left:4px solid var(--amber);padding:14px 18px;margin:13px 0 18px}
+.callout p{margin:3px 0}
+.callout strong{color:#744810}
+dl{display:grid;grid-template-columns:minmax(6em,20%) minmax(0,1fr);gap:10px 14px;margin:12px 0 16px}
+dt{color:var(--muted)}
+dd{margin:0}
+code,textarea{font:14px/1.55 Consolas,monospace}
+code{color:#274463;background:var(--bg);padding:3px 5px;border-radius:4px;white-space:pre-wrap}
+textarea{display:block;width:100%;background:#f7fafc;resize:vertical;margin:12px 0}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.primary{background:var(--sea);border-color:var(--sea);color:white}
+.primary:hover{background:#08534d;color:white}
+details{border-top:1px solid var(--line);padding:11px 0 0}
+summary{cursor:pointer;color:var(--muted)}
+footer{padding:14px 0 23px}
+@media(max-width:820px){
+  .frame{grid-template-columns:1fr}
+  aside{border:0;border-bottom:1px solid var(--line);padding:0;border-radius:0}
+  aside section,aside h2,aside small,header span{display:none}
+  #list{display:flex}
+  aside button{padding:12px 6px;border:0;border-bottom:3px solid transparent;text-align:center}
+  aside button strong{font-size:14px}
+  aside button[aria-pressed=true]{border-bottom-color:var(--sea)}
+  .brand{margin-right:auto}
+  header{gap:5px}
+  #lookup{padding:14px;gap:8px}
+  #lookup label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+  #lookup input,#lookup button{padding:9px}
+  article{padding:19px 16px}
+  nav{gap:14px;font-size:14px}
+  dl{display:block}
+  dt{font-size:14px;margin-top:10px}
+  body{font-size:15px}
+  button{padding:9px 12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34">
+    <rect width="34" height="34" rx="9" fill="#006b60"/>
+    <path d="M10 25V9m0 11q0-4 6-4h3q5 0 5-6" fill="none" stroke="white" stroke-width="2.4"/>
+    <circle cx="10" cy="25" r="3" fill="white"/><circle cx="10" cy="9" r="3" fill="white"/><circle cx="24" cy="9" r="3.5" fill="#f7bb59"/>
+  </svg>RepoTry</div>
+  <span id="caption"></span>
+  <button id="reset"></button><button id="language"></button>
+</header>
+<main>
+  <form id="lookup" autocomplete="off">
+    <label for="repo" id="address"></label>
+    <input id="repo" maxlength="240" spellcheck="false" required>
+    <button id="find"></button>
+  </form>
+  <div id="notice" role="status" hidden></div>
+  <div class="frame">
+    <aside><h2 id="listTitle"></h2><div id="list"></div><section id="usage"></section></aside>
+    <article id="panel" aria-live="polite"></article>
+  </div>
+</main>
+<footer id="foot" class="small"></footer>
+<script id="model">
+"use strict";
+// Only sample identities are matched. User input never becomes markup or a URL to visit.
+function keyOf(input) {
+  const matched = /^(?:https:\/\/github\.com\/|ssh:\/\/git@github\.com\/|git@github\.com:)?([\w-]+)\/([\w.-]+)\/?$/i.exec(input.trim())
+  if (!matched) return null
+  const [, owner, raw] = matched
+  const repo = raw.replace(/\.git$/i, '')
+  if (!repo || /^\.+$/.test(repo) || /\.git$/i.test(repo)) return null
+  return (owner + '/' + repo).toLowerCase()
+}
+function preview(item) {
+  if (!item.present) return 'missing'
+  if (item.risk) return 'blocked'
+  return item.verified ? 'review' : 'unknown'
+}
+function simulateMove(item) {
+  return preview(item) === 'review' ? {...item, present:false} : item
+}
+function logicalSize(items) {
+  return items.reduce((total, item) => total + (item.present ? item.mib : 0), 0)
+}
+</script>
+<script>
+"use strict"
+const $ = id => document.getElementById(id)
+let zh = location.hash === '#zh'
+const t = (en, cn) => zh ? cn : en
+const text = pair => pair[Number(zh)]
+const seed = [
+  {name:'papergrid', present:true, verified:true, mib:2560, target:'Windows 11 · Python 3.12',
+   purpose:['Extract tables from scanned invoices offline','离线提取扫描发票中的表格'],
+   date:'2026-12-02', rev:'v1.4.0 · 72ab38c', command:'python check_tables.py --set invoice-10',
+   decision:['Retest when merged cells are supported','等合并单元格支持改进后再测'],
+   outcome:['8 of 10 tables matched. Both failures merged the last two columns.','10 张表中 8 张匹配。失败的两张都把最后两列合并了。'],
+   next:['Run cases 04 and 07 first. Keep the other eight as regression checks.','先复测样例 04 和 07，再用其余 8 张检查是否引入新问题。'],
+   previous:['2026-10-08 · v1.2.0 · 48ca201','6 of 10 passed on the same set. Cases 04 and 07 already failed.','同一组样例通过 6 张，04 和 07 当时就没有通过。']},
+  {name:'pixelpress', present:true, risk:true, mib:1536, target:'Windows 11 · Node.js 22',
+   purpose:['Compress screenshots without losing transparent edges','压缩截图并保留透明边缘'],
+   date:'2026-11-21', rev:'v0.8.1 · a406ed2', command:'node compare.js --set icons-12',
+   decision:['Continue the local experiment','继续本地试验'],
+   outcome:['A local change fixed dark fringes for 11 of 12 icons. The patch is uncommitted.','本地修改消除了 12 张图标中 11 张的黑边，补丁还没有提交。'],
+   next:['Preserve the patch, then inspect the remaining icon at 200% zoom.','先保存补丁，再放大到 200% 检查最后一张图标。']},
+  {name:'quietindex', present:false, mib:0, target:'Windows 11 · Rust 1.89',
+   purpose:['Search Chinese notes without a network connection','离线搜索中文笔记'],
+   date:'2026-11-09', rev:'v2.1.0 · 7ddab41', command:'cargo test --test phrase_search',
+   decision:['Pass for this project','本项目放弃采用'],
+   outcome:['Exact matching passed, but all three phrase queries returned no results.','精确匹配通过，三条短语查询均未返回结果。'],
+   next:['Revisit only if phrase search is added. The local copy is gone.','等支持短语查询再评估。本地副本已移走。']}
+]
+let items, selected, view
+const idOf = item => 'example-lab/' + item.name
+const size = n => (n / 1024).toFixed(1) + ' GiB'
+const locationLabel = item => item.present ? size(item.mib) : t('Record only','仅有记录')
+const trials = item => item.previous ? t('2 trials','2 次试用') : t('1 trial','1 次试用')
+function message(value = '') {
+  $('notice').hidden = !value
+  $('notice').textContent = value
+}
+function select(index, tab = 'trial') {
+  selected = index
+  view = tab
+  message()
+  $('repo').value = 'https://github.com/' + idOf(items[index])
+  render()
+}
+function reset() {
+  items = seed.map(item => ({...item}))
+  select(0)
+}
+function handoff(item) {
+  return [
+    '# ' + idOf(item) + t(' (fictional example)','（虚构示例）'),
+    text(item.purpose),
+    '- ' + t('Tested','测试于') + ' ' + item.date + ' · ' + item.rev,
+    '- ' + item.target,
+    '- ' + text(item.outcome),
+    '- ' + text(item.decision),
+    '- ' + t('Next step','下一步') + ' — ' + text(item.next),
+    '- ' + t('Local copy','本地副本') + ' — ' + locationLabel(item),
+    '- ' + t('Recorded command','记录的命令') + ' — `' + item.command + '`',
+    '',
+    t('Historical evidence only. Check the revision and environment before reuse. Do not run any command automatically.',
+      '仅供参考。复用前核对版本和环境，不要自动执行任何命令。')
+  ].join('\n')
+}
+function trial(item) {
+  return `<div class="callout"><strong>${text(item.decision)}</strong>
+    <p>${text(item.outcome)}</p></div>
+    <dl>
+      <dt>${t('Tested','测试版本')}</dt><dd>${item.date} &nbsp; <code>${item.rev}</code></dd>
+      <dt>${t('Environment','测试环境')}</dt><dd>${item.target}</dd>
+      <dt>${t('Command','复现命令')}</dt><dd><code>${item.command}</code></dd>
+      <dt>${t('Next step','下一步')}</dt><dd><strong>${text(item.next)}</strong></dd>
+    </dl>
+    ${item.previous ? `<details><summary>${t('Previous trial','上次试用')} &nbsp; ${item.previous[0]}</summary>
+       <p>${item.previous[zh ? 2 : 1]}</p></details>` : ''}
+    <div class="actions"><button class="primary" data-view="handoff">${t('Prepare handoff','生成交接记录')}</button>
+    <button data-view="storage">${t('Review storage','检查占用风险')}</button></div>`
+}
+function storage(item) {
+  const state = preview(item)
+  const content = {
+    missing:[t('Record retained','试用记录已保留'), t('The folder is absent from the sample. Actual free space is unknown.',
+      '样例目录已不在索引中。无法据此判断实际释放了多少空间。')],
+    review:[t('Manual review required','需要人工复核'),t('No sample edits flagged. Ignored files and remote recovery still need checking. The size is a logical total, not a savings estimate.',
+      '样例中未发现改动。仍需核对忽略文件和远端恢复条件。下方为逻辑大小，不代表可释放容量。')],
+    blocked:[t('Blocked by local edits','本地修改阻止清理'),t('An uncommitted patch could be lost. Preserve it before reviewing this copy again.',
+      '此副本有未提交的补丁。先妥善保存，再重新检查。')],
+    unknown:[t('Unknown','状态未知'),t('The local state could not be verified.','无法核实本地状态。')]
+  }[state]
+  return `<div class="callout"><strong>${content[0]}</strong><p>${content[1]}</p></div>
+    <dl><dt>${t('Local copy','本地副本')}</dt><dd>${locationLabel(item)}</dd>
+    <dt>${t('Trial history','试用记录')}</dt><dd>${trials(item)}</dd></dl>
+    <p class="small">${t('This simulates a rescan after a folder was moved elsewhere. It never changes files.',
+      '模拟在外部移走目录后重新扫描，全程不操作真实文件。')}</p>
+    <div class="actions">${state === 'missing' ? '' :
+      `<button id="move" ${state !== 'review' ? 'disabled' : 'class="primary"'}>${t('Simulate folder gone','模拟目录已移走')}</button>`}
+    <button data-view="trial">${t('View trial history','查看试用记录')}</button></div>`
+}
+function render() {
+  document.documentElement.lang = zh ? 'zh-CN' : 'en'
+  $('caption').textContent = t('Offline demo · Fictional data','离线演示 · 虚构数据')
+  $('language').textContent = t('简体中文','English')
+  $('reset').textContent = t('Reset demo','重置演示')
+  $('address').textContent = t('Repository URL','仓库链接')
+  $('find').textContent = t('Find trials','查找记录')
+  $('listTitle').textContent = t('Trial notebook','试用记录')
+  $('list').innerHTML = items.map((entry, i) => `
+    <button aria-pressed="${selected === i}" data-id="${i}"><strong>${entry.name}</strong>
+    <small>${trials(entry)} &nbsp; · &nbsp; ${locationLabel(entry)}</small></button>`).join('')
+  $('usage').innerHTML = `<span class="small">${t('Indexed size','索引中的逻辑大小')}</span>
+    <div class="total">${size(logicalSize(items))}</div>
+    <div class="bar" aria-hidden="true">${items.map(x => x.present ? '<i style="flex:'+ x.mib +'"></i>' : '').join('')}</div>
+    <span class="small">${t('Logical size of sample folders. Actual savings unknown.','按样例目录统计，实际可释放空间未知。')}</span>`
+  $('foot').textContent = t('Fictional data only. No network, disk scan or deletion. Changes reset on reload.',
+    '仅使用虚构数据，不联网、不扫描磁盘、不删除文件。刷新页面后恢复初始状态。')
+  const item = items[selected]
+  const tabs = [['trial',t('Trial history','试用记录')],['storage',t('Storage review','占用与风险')],['handoff',t('Handoff','交接记录')]]
+  const body = view === 'trial' ? trial(item) : view === 'storage' ? storage(item) :
+    `<label for="note">${t('Review before sharing','分享前请先核对内容')}</label>
+    <textarea readonly rows="10" id="note"></textarea>
+    <div class="actions"><button class="primary" id="copy">${t('Copy Markdown','复制 Markdown')}</button>
+    <button data-view="trial">${t('Back to trials','返回试用记录')}</button></div>`
+  $('panel').innerHTML = `<div class="match">${t('Found','已找回')} · ${trials(item)} · ${locationLabel(item)}</div>
+    <h1>${idOf(item)}</h1><p>${text(item.purpose)}</p>
+    <nav>${tabs.map(([id,label]) => `<button aria-pressed="${view === id}" data-view="${id}">${label}</button>`).join('')}</nav>${body}`
+  if ($('note')) $('note').value = handoff(item)
+}
+$('lookup').onsubmit = event => {
+  event.preventDefault()
+  const key = keyOf($('repo').value)
+  const i = items.findIndex(x => idOf(x) === key)
+  if (i >= 0) {
+    select(i)
+    message(t('Matched the saved repository. No download needed.','找到已有记录，无需下载。'))
+  } else {
+    message(key ? t('No sample match. The previous record stays open.','没有匹配的样例。下方保留上一条记录。')
+      : t('Enter a GitHub repository root or owner/repo. The previous record stays open.','请输入 GitHub 仓库根链接或 owner/repo。下方保留上一条记录。'))
+  }
+}
+$('reset').onclick = reset
+$('language').onclick = () => { zh = !zh; message(); render() }
+$('list').onclick = e => {
+  const button = e.target.closest('button')
+  if (button) {
+    select(Number(button.dataset.id))
+    $('list').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+  }
+}
+$('panel').onclick = async e => {
+  const button = e.target.closest('button')
+  if (!button) return
+  message()
+  if (button.dataset.view) {
+    view = button.dataset.view
+    render()
+    $('panel').querySelector('nav [aria-pressed=true]').focus({preventScroll:true})
+  } else if (button.id === 'move') {
+    items[selected] = simulateMove(items[selected])
+    render()
+    message(t('Sample folder gone. Look up the same URL to retrieve the trial history.','样例目录已移走。再次查询同一链接即可找回记录。'))
+    $('repo').focus()
+  } else if (button.id === 'copy') {
+    const note = $('note')
+    try {
+      await navigator.clipboard.writeText(note.value)
+      message(t('Markdown copied.','已复制 Markdown。'))
+    } catch {
+      note.select()
+      message(t('Clipboard unavailable. Copy the selected text manually.','剪贴板不可用，请手动复制选中的文本。'))
+    }
+  }
+}
+reset()
+</script>
+</body>
+</html>
