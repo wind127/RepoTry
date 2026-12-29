@@ -21,7 +21,11 @@ namespace RepoTry
         {
             if (args.Length != 0)
             {
-                if (args.Length != 4 || args[0] != "--scan" || args[2] != "--report") return 2;
+                if (args.Length != 4 || args[0] != "--scan" || args[2] != "--report")
+                {
+                    Console.Error.WriteLine("Usage: RepoTry --scan <root> --report <new.json>");
+                    return 2;
+                }
                 try
                 {
                     string root = Path.GetFullPath(args[1]);
@@ -29,7 +33,11 @@ namespace RepoTry
                     WriteReport(report, root, Path.GetFullPath(args[3]));
                     return report.Warnings.Count == 0 ? 0 : 3;
                 }
-                catch { return 1; }
+                catch
+                {
+                    Console.Error.WriteLine("Scan failed. Check the root and choose a new .json file in a writable folder outside the scan.");
+                    return 1;
+                }
             }
             var app = new Application();
             bool english = DesktopText.UseEnglish(Environment.GetEnvironmentVariable("REPOTRY_LANGUAGE"),
