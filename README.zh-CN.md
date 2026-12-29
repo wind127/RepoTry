@@ -14,7 +14,7 @@
 
 **[下载 Windows x64 单文件程序 RepoTry.exe](https://github.com/wind127/RepoTry/releases/download/v0.1.0/RepoTry.exe)** · [SHA-256 校验值](https://github.com/wind127/RepoTry/releases/download/v0.1.0/SHA256SUMS.txt) · [版本说明](https://github.com/wind127/RepoTry/releases/tag/v0.1.0)
 
-需要 .NET Framework 4.8 或更高版本，建议全机安装 Git for Windows 2.43+。找不到支持的 Git 时，只能查看，不能勾选。界面为简体中文。EXE 未做数字签名，免安装，无需管理员权限、账号或 AI 服务。
+需要 .NET Framework 4.8 或更高版本，建议全机安装 Git for Windows 2.43+。找不到支持的 Git 时，只能查看，不能勾选。v0.1.0 下载版为中文界面，[从源码构建](#构建与验证)可使用简体中文和英文。EXE 未做数字签名，免安装，无需管理员权限、账号或 AI 服务。
 
 在想检查的 Git 仓库中运行下方 PowerShell 命令。程序与 JSON 报告会放在新建的临时目录内，请确保临时目录在仓库外。
 
@@ -38,10 +38,10 @@ $exe
 
 ## 如何核对和回收
 
-1. 双击程序，使用 **选择目录** 扫描本地固定磁盘上可信的 Git 仓库或项目父目录。也可粘贴路径后按 Enter。
-2. 按项目、类型、路径或最近写入时间筛选，双击行查看详情。默认不勾选。**全选筛选结果** 只勾选当前视图中的可选项，之前勾选的项目跨筛选保留。
-3. 先停止构建和测试。点击 **复核选择**，核对所有路径，包括当前隐藏的选择。确认后再点 **确认移入回收站**。程序会逐项复查，跳过发生变化的目录。
-4. 查看处理结果并复扫。需要恢复时进入 Windows 回收站还原。移入回收站通常不会立即释放磁盘空间。RepoTry 不会清空回收站。
+1. 双击程序，使用 **选择目录**（Browse）扫描本地固定磁盘上可信的 Git 仓库或项目父目录。也可粘贴路径后按 Enter。
+2. 按项目、类型、路径或最近写入时间筛选，双击行查看详情和保护原因。默认不勾选。**全选筛选结果**（Select visible）只勾选当前视图中的可选项，之前勾选的项目跨筛选保留。
+3. 先停止构建和测试。点击 **复核选择**（Review selection），核对所有路径，包括当前隐藏的选择。点击 **取消**（Cancel）可返回，逐项核实后再点 **确认移入回收站**（Move to Recycle Bin）。程序会逐项复查，跳过发生变化的目录。
+4. 查看处理结果并复扫。需要恢复时进入 Windows 回收站，选择 **还原**（Restore）。能否恢复取决于系统设置。移入回收站通常不会立即释放磁盘空间。RepoTry 不会清空回收站。
 
 ## 检查哪些目录
 
@@ -65,6 +65,8 @@ $exe
 ./artifacts/RepoTry.Tests.exe
 ```
 
-构建产物为 `artifacts/RepoTry.exe`。详见[产品规则](docs/product.zh-CN.md)、[七款同类工具对照](docs/landscape.zh-CN.md)、[技术实现](docs/architecture.zh-CN.md)和[验收结果](docs/plan.zh-CN.md)。
+构建产物为 `artifacts/RepoTry.exe`。Windows 显示语言为中文时，桌面版默认使用简体中文，其他情况默认使用英文。也可在 PowerShell 运行 `$env:REPOTRY_LANGUAGE = 'zh-CN'` 或 `$env:REPOTRY_LANGUAGE = 'en'`，再从同一窗口启动 `./artifacts/RepoTry.exe`。该设置控制桌面界面，包括保护原因、回收确认和恢复说明。命令行 JSON 报告中的保护原因仍为中文。系统对话框和系统错误的语言由 Windows 决定。
+
+详见[产品规则](docs/product.zh-CN.md)、[七款同类工具对照](docs/landscape.zh-CN.md)、[技术实现](docs/architecture.zh-CN.md)和[验收结果](docs/plan.zh-CN.md)。
 
 [MIT 许可证](LICENSE)

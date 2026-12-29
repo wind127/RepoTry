@@ -130,8 +130,8 @@
         <TextBlock x:Name="RepoTitle" DockPanel.Dock="Top" Text="项目" FontWeight="SemiBold" FontSize="17" Margin="9,0,0,12"/>
         <StackPanel DockPanel.Dock="Bottom" Margin="8,14,8,4">
           <Separator Margin="0,0,0,12"/>
-          <TextBlock Text="保留规则" FontWeight="SemiBold"/>
-          <TextBlock Margin="0,6,0,0" Text="仓库根目录放入 .repotrykeep 可保护整个项目。" FontSize="13" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
+          <TextBlock x:Name="KeepTitle" Text="保留规则" FontWeight="SemiBold"/>
+          <TextBlock x:Name="KeepInfo" Margin="0,6,0,0" Text="仓库根目录放入 .repotrykeep 可保护整个项目。" FontSize="13" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
           <Button x:Name="Help" Margin="0,14,0,0" Content="查看保护说明"/>
         </StackPanel>
         <ListBox x:Name="Repos" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="按项目筛选">
@@ -154,7 +154,7 @@
               <TextBlock x:Name="Protected" Margin="0,4,0,0" Text="已保护  0 B" TextAlignment="Right" Foreground="#CFDBE2" FontSize="13"/>
             </StackPanel>
             <StackPanel>
-              <TextBlock Text="识别到的开发产物" Foreground="#CFDBE2"/>
+              <TextBlock x:Name="ArtifactsTitle" Text="识别到的开发产物" Foreground="#CFDBE2"/>
               <TextBlock x:Name="Total" Text="0 B" FontWeight="SemiBold" FontSize="32" Foreground="White"/>
             </StackPanel>
           </DockPanel>
@@ -201,13 +201,13 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="类型" Width="74" Binding="{Binding Group}"/>
+                <DataGridTextColumn Header="类型" Width="82" Binding="{Binding Group}"/>
                 <DataGridTextColumn Header="占用" Width="101" Binding="{Binding Amount}" SortMemberPath="Size"/>
                 <DataGridTextColumn Header="最近写入" Width="101" Binding="{Binding Date}" SortMemberPath="Stamp"/>
                 <DataGridTemplateColumn Header="检查结果" Width="1.1*" MinWidth="134" SortMemberPath="Status">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
-                      <TextBlock ToolTip="{Binding Status}" Text="{Binding Status}" Foreground="{Binding Color}" TextTrimming="CharacterEllipsis" FontSize="13" TextWrapping="Wrap" MaxHeight="42"/>
+                      <TextBlock ToolTip="{Binding Status}" Text="{Binding Status}" Foreground="{Binding Color}" TextTrimming="CharacterEllipsis" FontSize="13" TextWrapping="Wrap" MaxHeight="56"/>
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>

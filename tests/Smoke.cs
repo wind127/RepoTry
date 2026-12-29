@@ -102,6 +102,59 @@ namespace RepoTry
             using (var output = File.Open(Full(file), FileMode.CreateNew)) encoder.Save(output);
         }
 
+        // Render and exercise controls offscreen. No Window or file operation is created.
+        static void Language(ScanReport report)
+        {
+            Expect(DesktopText.UseEnglish(null, "en") && !DesktopText.UseEnglish(null, "zh") &&
+                DesktopText.UseEnglish("en", "zh") && !DesktopText.UseEnglish("zh-CN", "en"), "desktop language preference");
+            var pane = new Workspace(true);
+            pane.Apply("Projects", report);
+            var rows = (DataGrid)pane.View.FindName("Rows");
+            var sources = rows.Items.Cast<Entry>().ToList();
+            Expect(sources.All(e => e.Eligible ? e.Status == "Eligible · Git ignored" :
+                e.Status.StartsWith("Protected · ") && !e.Status.Contains(e.Value.Block)), "English eligibility and protection reasons");
+            Expect(sources.Any(e => e.Status.Contains(".repotrykeep")) && sources.Any(e => e.Status.Contains("Tracked in Git index")),
+                "marker and tracked-file explanations");
+            Expect(DesktopText.EnglishReason("复核未通过 · 目录内容已变化，请重新扫描") == "Skipped after recheck · Folder changed. Scan again.",
+                "English recheck failure");
+            Expect(DesktopText.EnglishReason("跳过链接或离线目录 示例/含 Git 跟踪文件") == "Skipped link or offline folder 示例/含 Git 跟踪文件",
+                "warning paths are never translated");
+            Expect(pane.FailureMessage("系统未确认回收站操作成功。").Contains("Windows did not confirm") &&
+                pane.RecoveryMessage.Contains("Restore if available"), "English failure and conditional recovery");
+            Expect(pane.ReviewMessage.Contains("hidden by filters") && pane.ReviewMessage.Contains("Recovery depends"),
+                "confirmation mentions hidden selections and recovery limits");
+            Render(pane,1250,810,"desktop-en.png");
+            Render(pane,930,610,"compact-en.png");
+            var review = (Button)pane.View.FindName("Review");
+            Expect((string)review.Content == "Review selection" && !review.IsEnabled, "English review starts disabled");
+            sources.First(e => e.Eligible).Mark = true;
+            ((ComboBox)pane.View.FindName("Kind")).SelectedIndex = 7;
+            Expect(((TextBlock)pane.View.FindName("Selected")).Text.Contains("1 hidden by filters"), "English hidden selection count");
+            ((Button)pane.View.FindName("Clear")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Expect(!report.Items.Any(e => e.Selected), "English clear preserves protected folders");
+            foreach (bool english in new[] { false, true })
+            {
+                var ui = english ? pane : new Workspace(false);
+                bool accepted = false;
+                Button cancel;
+                var panel = ui.DialogContent(ui.ReviewMessage, new[] { "synthetic/output" }, true, () => accepted = true, out cancel);
+                panel.Measure(new Size(440,260));
+                panel.Arrange(new Rect(0,0,440,260));
+                panel.UpdateLayout();
+                var buttons = (StackPanel)panel.Children[1];
+                var confirm = (Button)buttons.Children[1];
+                Expect((string)cancel.Content == (english ? "Cancel" : "取消") && cancel.IsCancel &&
+                    (string)confirm.Content == (english ? "Move to Recycle Bin" : "确认移入回收站") && !confirm.IsDefault,
+                    "explicit confirmation only " + english);
+                Expect(buttons.ActualWidth <= 440 && panel.Children[2].RenderSize.Height > 30,
+                    "compact dialog fits actions and folder list " + english);
+                cancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Expect(!accepted, "cancel does not confirm " + english);
+                confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Expect(accepted, "explicit button triggers mock only " + english);
+            }
+        }
+
         static void Interaction(ScanReport report)
         {
             var pane = new Workspace();
@@ -159,6 +212,7 @@ namespace RepoTry
                     "handwritten/coverage", "note-studio/bin", "pinned/.pytest_cache", "secure-data/target", "table-lab/.venv"})
                     Expect(!entry(path).Allowed && !Engine.Recheck(entry(path), out reason), "protected " + path);
                 Interaction(report);
+                Language(report);
                 var cache = entry("table-lab/.pytest_cache");
                 Expect(Workspace.RecycleOne(cache) != null && Directory.Exists(cache.Path), "cannot recycle unselected directory");
                 Put("atlas-web/coverage/later.json",1);

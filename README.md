@@ -14,7 +14,7 @@ Follow the Quick start at https://github.com/wind127/RepoTry on Windows, verify 
 
 **[Download RepoTry.exe for Windows x64](https://github.com/wind127/RepoTry/releases/download/v0.1.0/RepoTry.exe)** · [SHA-256](https://github.com/wind127/RepoTry/releases/download/v0.1.0/SHA256SUMS.txt) · [Release notes](https://github.com/wind127/RepoTry/releases/tag/v0.1.0)
 
-Use .NET Framework 4.8 or later and a machine-wide Git for Windows 2.43+ installation. Without a supported Git installation, folders stay protected. The desktop UI is in Simplified Chinese. The portable executable is unsigned. No account, administrator privileges or AI service required.
+Use .NET Framework 4.8 or later and a machine-wide Git for Windows 2.43+ installation. Without a supported Git installation, folders stay protected. The v0.1.0 download has a Chinese interface. [Build from source](#build-and-verify) for English and Simplified Chinese. The portable executable is unsigned. No account, administrator privileges or AI service required.
 
 From the Git repository you want to inspect, run this in PowerShell. It creates a fresh temporary folder for the program and JSON report. Choose a temporary directory outside the repository.
 
@@ -38,10 +38,10 @@ The report lists `repositories`, `items`, `logicalBytes`, `selectableBytes` and 
 
 ## Review before recycling
 
-1. Double-click the EXE. Use **选择目录** to scan a trusted repository or its parent folder on a local fixed drive. You can also paste a path and press Enter.
-2. Filter by project, output type, path or last write time. Double-click a row for details. All boxes start unchecked. **全选筛选结果** selects only eligible rows in the current view. Earlier selections remain active across filters.
-3. Stop running builds and tests. **复核选择** lists every selected path, including hidden selections. Check the list before choosing **确认移入回收站**. The app rechecks each folder and skips changed items.
-4. Review the results and rescan. Restore from the Windows Recycle Bin if necessary. Moving files there usually does not free disk space immediately. RepoTry never empties it.
+1. Double-click the EXE. Use **Browse** (选择目录) to scan a trusted repository or its parent folder on a local fixed drive. You can also paste a path and press Enter.
+2. Filter by project, output type, path or last write time. Double-click a row for details and protection reasons. All boxes start unchecked. **Select visible** (全选筛选结果) selects only eligible rows in the current view. Earlier selections remain active across filters.
+3. Stop running builds and tests. **Review selection** (复核选择) lists every selected path, including hidden selections. Choose **Cancel** (取消) to go back. Choose **Move to Recycle Bin** (确认移入回收站) only after checking every path. The app rechecks each folder and skips changed items.
+4. Review the results and rescan. If needed, open the Windows Recycle Bin and choose **Restore** when available. Recovery depends on Windows settings. Moving files there usually does not free disk space immediately. RepoTry never empties it.
 
 ## What gets checked
 
@@ -65,6 +65,8 @@ Use PowerShell on Windows x64 with .NET Framework 4.8 and Git for Windows. The t
 ./artifacts/RepoTry.Tests.exe
 ```
 
-The build creates `artifacts/RepoTry.exe`. Detailed documentation in Chinese covers the [rules](docs/product.zh-CN.md), [seven alternatives](docs/landscape.zh-CN.md), [architecture](docs/architecture.zh-CN.md) and [test results](docs/plan.zh-CN.md).
+The build creates `artifacts/RepoTry.exe`. The desktop uses Simplified Chinese on Chinese-language Windows and English otherwise. To override the choice, run `$env:REPOTRY_LANGUAGE = 'en'` or `$env:REPOTRY_LANGUAGE = 'zh-CN'` in PowerShell and launch `./artifacts/RepoTry.exe` from that shell. This controls the desktop, including protection reasons, confirmation and recovery instructions. CLI JSON protection reasons stay in Chinese. Windows dialogs and system errors follow Windows language settings.
+
+Detailed documentation in Chinese covers the [rules](docs/product.zh-CN.md), [seven alternatives](docs/landscape.zh-CN.md), [architecture](docs/architecture.zh-CN.md) and [test results](docs/plan.zh-CN.md).
 
 [MIT license](LICENSE)

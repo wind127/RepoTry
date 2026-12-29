@@ -32,9 +32,11 @@ namespace RepoTry
                 catch { return 1; }
             }
             var app = new Application();
-            var pane = new Workspace();
+            bool english = DesktopText.UseEnglish(Environment.GetEnvironmentVariable("REPOTRY_LANGUAGE"),
+                System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+            var pane = new Workspace(english);
             var window = new Window {
-                Content = pane.View, Title = "RepoTry   ·   开发目录清理",
+                Content = pane.View, Title = english ? "RepoTry   ·   Build outputs" : "RepoTry   ·   开发目录清理",
                 MinWidth = 930, MinHeight = 610, Width = Math.Min(SystemParameters.WorkArea.Width, 1250),
                 Height = Math.Min(SystemParameters.WorkArea.Height, 835),
                 WindowStartupLocation = WindowStartupLocation.CenterScreen
