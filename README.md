@@ -2,7 +2,7 @@
 
 # RepoTry
 
-Find which Git projects filled your Windows drive after repeated builds and tests, then review generated folders for recycling while keeping release packages in view.
+When builds fill your Windows drive, see how much space each Git repository uses for build artifacts and test caches, check which folders are protected, then choose what goes to the Recycle Bin.
 
 [![RepoTry desktop scan showing 8 sample repositories, output sizes and protection reasons](assets/workspace.png)](https://github.com/wind127/RepoTry/releases/tag/v0.1.0)
 

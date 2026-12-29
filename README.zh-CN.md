@@ -2,7 +2,7 @@
 
 # RepoTry
 
-反复编译、测试和打包让 Windows 磁盘告急时，按 Git 仓库找出占空间的中间产物，逐项核对后移入回收站，保留待发布的安装包。
+反复编译、测试后，Windows 磁盘快满了？按 Git 仓库查看构建产物和测试缓存占了多少空间，核对哪些目录受保护，再决定把哪些移入回收站。
 
 [![RepoTry 实际界面展示 8 个示例仓库的开发产物、目录大小和保留原因](assets/workspace.png)](https://github.com/wind127/RepoTry/releases/tag/v0.1.0)
 
