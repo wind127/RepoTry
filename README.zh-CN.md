@@ -30,11 +30,20 @@ if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne $expected) { throw 'SHA256 mi
 $argsList = @('--scan', ('"' + (Get-Location).Path + '"'), '--report', ('"' + $report + '"'))
 $job = Start-Process -FilePath $exe -ArgumentList $argsList -WindowStyle Hidden -PassThru -Wait
 if ($job.ExitCode -notin 0,3) { throw "Scan failed ($($job.ExitCode))" }
-Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Json | Format-List
+$scan = Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Json
+$scan | Format-List repositories, logicalBytes, selectableBytes, warnings
 $exe
 ```
 
-报告列出仓库数 `repositories`、明细 `items`、逻辑大小 `logicalBytes`、可勾选大小 `selectableBytes` 和警告数量。没有匹配项也是正常结果。最后一行输出程序路径。只读命令行只接受新建的 JSON 文件。退出码 0 表示完成，3 表示需检查警告，2 表示参数错误，1 表示执行失败。
+最后一行是程序路径。在同一个 PowerShell 窗口查看占用最大的候选目录。
+
+```powershell
+$scan.items | Select-Object -First 1 | Format-List repository, directory, bytes, selectable, protection
+```
+
+如果 `selectable` 为 `False`，请查看 `protection` 里的保护原因。没有输出表示 `items` 为空，扫描没有找到候选目录。去掉 `Select-Object -First 1 |` 可查看全部候选。
+
+摘要中的 `logicalBytes` 是逻辑大小，`selectableBytes` 是可勾选大小。只读命令行只接受新建的 JSON 文件。退出码 0 表示完成，3 表示需检查警告，2 表示参数错误，1 表示执行失败。
 
 ## 如何核对和回收
 

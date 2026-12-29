@@ -30,11 +30,20 @@ if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne $expected) { throw 'SHA256 mi
 $argsList = @('--scan', ('"' + (Get-Location).Path + '"'), '--report', ('"' + $report + '"'))
 $job = Start-Process -FilePath $exe -ArgumentList $argsList -WindowStyle Hidden -PassThru -Wait
 if ($job.ExitCode -notin 0,3) { throw "Scan failed ($($job.ExitCode))" }
-Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Json | Format-List
+$scan = Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Json
+$scan | Format-List repositories, logicalBytes, selectableBytes, warnings
 $exe
 ```
 
-The report lists `repositories`, `items`, `logicalBytes`, `selectableBytes` and a warning count. Zero matches is valid. The last line prints the EXE path. The read-only CLI requires a new JSON file. Exit 0 indicates completion, 3 means check warnings, 2 indicates invalid arguments and 1 indicates an error.
+The last line shows the executable path. In the same PowerShell session, inspect the largest candidate.
+
+```powershell
+$scan.items | Select-Object -First 1 | Format-List repository, directory, bytes, selectable, protection
+```
+
+If `selectable` is `False`, read `protection` to see why the folder is protected. No output is normal when `items` is empty. Remove `Select-Object -First 1 |` to see every candidate.
+
+The summary shows total logical size in `logicalBytes` and selectable size in `selectableBytes`. The read-only CLI requires a new JSON file. Exit 0 indicates completion, 3 means check warnings, 2 indicates invalid arguments and 1 indicates an error.
 
 ## Review before recycling
 
