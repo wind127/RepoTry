@@ -63,6 +63,8 @@ The summary shows total logical size in `logicalBytes` and selectable size in `s
 
 Git must ignore the directory and no matching files may be present in the index or HEAD. A `.repotrykeep` marker, links, unreadable entries or sensitive filenames can block a whole candidate. Place the marker at a repository root to protect that project. Repeated scans in the same session compare totals.
 
+**Nested repositories in the source build.** Select the outermost repository as the scan root. RepoTry uses the nearest repository's ignore rules and case setting. It also protects files tracked in the index or HEAD of any enclosing repository within the scan. It repeats these checks before moving a directory. Repositories above the selected root are outside the scan.
+
 **Limits.** Git ignore rules cannot establish that data is disposable. Review backups and trust the workspace before scanning. Logical sizes differ from allocated space. Unknown layouts can be missed or protected, and concurrent changes remain a risk. No repository removal, global cache cleanup, cloud sync or unattended deletion.
 
 ## Build and verify

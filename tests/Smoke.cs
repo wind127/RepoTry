@@ -188,6 +188,35 @@ namespace RepoTry
             Expect(rows.Items.Count == 0, "root change invalidates results");
         }
 
+        static void NestedProjects()
+        {
+            Repo("outer", "pyproject.toml", "dist");
+            Repo("outer/child", "package.json", "COVERAGE");
+            Put("outer/child/coverage/data.json", 1);
+            Git("outer/child", "config core.ignoreCase true");
+            Func<Artifact> scan = () => Engine.Scan(Full("outer"), CancellationToken.None, null).Items.Single();
+            string reason;
+            var cache = scan();
+            Expect(cache.Allowed && Engine.Recheck(cache, out reason), "local ignore rules apply in a nested project");
+
+            Git("outer/child", "config core.ignoreCase false");
+            Expect(!Engine.Recheck(cache, out reason) && !scan().Allowed,
+                "respect case-sensitive ignore rules on scan and recheck");
+            File.WriteAllText(Full("outer/child/.gitignore"), "coverage/\n!COVERAGE/\n");
+            cache = scan();
+            Expect(cache.Allowed && Engine.Recheck(cache, out reason),
+                "ignore a case-mismatched exception only when Git does");
+
+            // git add can silently skip an embedded repository. Populate the
+            // parent index explicitly and check that it contains the fixture.
+            Git("outer", "update-index --add -- child/coverage/data.json");
+            Git("outer", "ls-files --error-unmatch -- child/coverage/data.json");
+            var blocked = scan();
+            Expect(!blocked.Allowed && !Engine.Recheck(cache, out reason) && reason.Contains("上级仓库") &&
+                DesktopText.EnglishReason(blocked.Block) == "Tracked in a parent repository's Git index",
+                "protect artifacts tracked by a scanned parent even when the child ignores them");
+        }
+
         [STAThread]
         public static int Main(string[] args)
         {
@@ -213,6 +242,7 @@ namespace RepoTry
                     Expect(!entry(path).Allowed && !Engine.Recheck(entry(path), out reason), "protected " + path);
                 Interaction(report);
                 Language(report);
+                NestedProjects();
                 var cache = entry("table-lab/.pytest_cache");
                 Expect(Workspace.RecycleOne(cache) != null && Directory.Exists(cache.Path), "cannot recycle unselected directory");
                 Put("atlas-web/coverage/later.json",1);

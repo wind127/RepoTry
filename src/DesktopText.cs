@@ -45,6 +45,8 @@ namespace RepoTry
             { "特殊 Git 配置，需人工核对", "Review custom Git settings" },
             { "含 Git 跟踪文件", "Tracked in Git index" },
             { "当前提交中有记录", "Tracked in HEAD" },
+            { "上级仓库的 Git 索引中有记录", "Tracked in a parent repository's Git index" },
+            { "上级仓库的当前提交中有记录", "Tracked in a parent repository's HEAD" },
             { "目录未被 Git 忽略", "Git does not ignore this folder" },
             { "未选择或受保护", "Skipped: unselected or protected" },
             { "系统回收站操作需要 STA 线程。", "The Recycle Bin requires an STA thread." },

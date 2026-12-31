@@ -39,7 +39,7 @@ namespace RepoTry
             var info = new ProcessStartInfo(Git,
                 "--no-optional-locks --git-dir=.git --work-tree=. " +
                 "-c core.fsmonitor=false -c core.untrackedCache=false -c core.hooksPath=NUL " +
-                "-c core.ignoreCase=true -c protocol.allow=never " + arguments);
+                "-c protocol.allow=never " + arguments);
             info.WorkingDirectory = repo;
             info.UseShellExecute = false;
             info.RedirectStandardError = info.RedirectStandardOutput = true;
@@ -94,13 +94,6 @@ namespace RepoTry
             }
         }
 
-        internal static string Check(string repo, string path)
-        {
-            var item = new Artifact { Repo = repo, Path = path };
-            CheckMany(repo, new List<Artifact> { item });
-            return item.Block;
-        }
-
         // Batch the initial scan by repository. Recheck uses a fresh index and HEAD.
         internal static void CheckMany(string repo, List<Artifact> items)
         {
@@ -151,25 +144,31 @@ namespace RepoTry
             }
             string names;
             if (Probe(repo, "ls-files --cached -z", null, out names) != 0) throw new IOException();
-            ProtectTracked(targets, names, "含 Git 跟踪文件");
+            ProtectTracked(repo, targets, names, "含 Git 跟踪文件", "上级仓库的 Git 索引中有记录");
             int head = Probe(repo, "rev-parse --verify --quiet HEAD", null, out names);
             if (head == 0)
             {
                 if (Probe(repo, "ls-tree -rz --name-only HEAD", null, out names) != 0) throw new IOException();
-                ProtectTracked(targets, names, "当前提交中有记录");
+                ProtectTracked(repo, targets, names, "当前提交中有记录", "上级仓库的当前提交中有记录");
             }
             else if (head != 1) throw new IOException();
+            // Only the owning repository decides whether a directory is ignored.
+            // Enclosing repositories can still track files in a nested checkout.
+            var local = targets.Where(pair => String.Equals(pair.Value.Repo, repo, StringComparison.OrdinalIgnoreCase))
+                .Select(pair => pair.Key).ToArray();
+            if (local.Length == 0) return;
             // Some Framework hosts emit a BOM when StandardInput is initialized.
             // Put a non-candidate first so its encoding cannot hide the first real path.
-            string queries = ".gitignore\0" + String.Join("\0", targets.Keys) + "\0";
+            string queries = ".gitignore\0" + String.Join("\0", local) + "\0";
             int code = Probe(repo, "check-ignore -z --stdin", queries, out names);
             if (code != 0 && code != 1) throw new IOException();
             var ignored = new HashSet<string>(names.Split('\0'), StringComparer.Ordinal);
-            foreach (var pair in targets)
-                if (!ignored.Contains(pair.Key)) pair.Value.Block = pair.Value.Block ?? "目录未被 Git 忽略";
+            foreach (var key in local)
+                if (!ignored.Contains(key)) targets[key].Block = targets[key].Block ?? "目录未被 Git 忽略";
         }
 
-        static void ProtectTracked(Dictionary<string, Artifact> targets, string names, string reason)
+        static void ProtectTracked(string repo, Dictionary<string, Artifact> targets, string names,
+            string reason, string parentReason)
         {
             foreach (var name in names.Split('\0'))
             {
@@ -177,7 +176,12 @@ namespace RepoTry
                 while (key.Length > 0)
                 {
                     Artifact item;
-                    if (targets.TryGetValue(key, out item)) { item.Block = item.Block ?? reason; break; }
+                    if (targets.TryGetValue(key, out item))
+                    {
+                        if (item.Allowed)
+                            item.Block = String.Equals(item.Repo, repo, StringComparison.OrdinalIgnoreCase) ? reason : parentReason;
+                        break;
+                    }
                     int sep = key.LastIndexOf('/');
                     if (sep < 0) break;
                     key = key.Substring(0, sep);

@@ -322,6 +322,7 @@ namespace RepoTry
             void Walk(string path, string repo, bool python, bool keep, List<Artifact> pending, Project nextParent = null)
             {
                 Tick(path);
+                var enclosing = pending;
                 try
                 {
                     using (OpenDirectory(path))
@@ -371,7 +372,7 @@ namespace RepoTry
                                 if (UnsafeAttributes(child.Attributes)) item.Block = "链接或离线目录，未读取";
                                 else Measure(item, candidate, project);
                                 report.Items.Add(item);
-                                if (item.Allowed && target == null) pending.Add(item);
+                                if (item.Allowed) pending.Add(item);
                             }
                             else if (UnsafeAttributes(child.Attributes)) Warn("跳过链接或离线目录 " + sub);
                             else if (sub != target) Walk(sub, repo, project != null && project.Python, keep, pending);
@@ -382,6 +383,11 @@ namespace RepoTry
                             Tick(path);
                             GitGuard.CheckMany(repo, pending);
                             cancellation.ThrowIfCancellationRequested();
+                            // A child can ignore an output that an enclosing repository
+                            // still tracks. Check every scanned ancestor, even on recheck.
+                            if (enclosing != null)
+                                foreach (var item in pending)
+                                    if (item.Allowed) enclosing.Add(item);
                         }
                     }
                 }
@@ -406,8 +412,6 @@ namespace RepoTry
                     stream.FlushFinalBlock();
                     item.Signature = Convert.ToBase64String(digest.Hash);
                 }
-                cancellation.ThrowIfCancellationRequested();
-                if (item.Allowed && target != null) item.Block = GitGuard.Check(item.Repo, item.Path);
                 cancellation.ThrowIfCancellationRequested();
             }
 
